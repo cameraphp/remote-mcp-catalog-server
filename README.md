@@ -11,14 +11,14 @@ verification.
 All products, makers, prices, users and projects are fictional. The lab is independent and not affiliated with any
 furniture company, assistant vendor or the MCP project.
 
-| Check                                               | Status                                                     |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| Domain, HTTP, isolation and idempotency tests       | Passed locally                                             |
-| Token verification with controlled keys             | Passed locally; test keys, not a real sign-in              |
-| Docker acceptance                                   | Passed locally                                             |
-| Hosted CI                                           | See [docs/evidence.md](docs/evidence.md) for the exact run |
-| Live OAuth authorization-code sign-in               | Pending: needs an authorization server                     |
-| Public HTTPS endpoint and real assistant acceptance | Pending: needs approved hosting and Milestone B            |
+| Check                                               | Status                                                           |
+| --------------------------------------------------- | ---------------------------------------------------------------- |
+| Domain, HTTP, isolation and idempotency tests       | Passed locally                                                   |
+| Token verification with controlled keys             | Passed locally; test keys, not a real sign-in                    |
+| Docker acceptance                                   | Passed locally                                                   |
+| Hosted CI                                           | Passed; the exact run is in [docs/evidence.md](docs/evidence.md) |
+| Live OAuth authorization-code sign-in               | Pending: needs an authorization server                           |
+| Public HTTPS endpoint and real assistant acceptance | Pending: needs approved hosting and Milestone B                  |
 
 ## Architecture
 

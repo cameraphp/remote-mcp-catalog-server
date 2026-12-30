@@ -9,7 +9,7 @@ All runs are from 2026-12-30, on Windows 11 with Docker Desktop (Docker 29.9.3, 
 | Domain, backend and MCP over real local HTTP        | `PASSED`               | Unit and integration runs below              |
 | Controlled JWT, key set and resource metadata tests | `PASSED`               | Security run below; generated keys, no login |
 | Docker acceptance                                   | `PASSED`               | `scripts/docker-acceptance.sh`, below        |
-| Hosted CI                                           | `NOT_RUN`              | Recorded here after the first push           |
+| Hosted CI                                           | `PASSED`               | Commit `41b25ef`; run linked below           |
 | Live OAuth sign-in, token and refresh               | `BLOCKED_PREREQUISITE` | No authorization server has been provided    |
 | Public HTTPS requests from outside the host         | `BLOCKED_PREREQUISITE` | No hosting target has been approved          |
 | Claude acceptance                                   | `NOT_RUN`              | Needs the two rows above                     |
@@ -56,6 +56,16 @@ tests start the backend and the gateway as separate processes with temporary dat
 - after the backend container was recreated: same project revision, one audit event, and the save still replays;
 - with the backend stopped: `BACKEND_UNAVAILABLE`;
 - no secret, note or user name in the service logs, and a clean gateway stop.
+
+## Hosted CI
+
+[Run 52853859524](https://github.com/cameraphp/remote-mcp-catalog-server/actions/runs/52853859524), first attempt, for commit
+`41b25ef584400d75e56fe21260e0c809edbdf084`:
+
+- `checks`: success with Node v24.24.0; 29 unit, 22 integration and 30 security tests passed, 0 failed.
+- `docker-acceptance`: success on a GitHub-hosted Linux runner.
+
+This record was added in a later commit that changes documentation only. That commit has its own run in the Actions tab.
 
 ## Tests written first
 
