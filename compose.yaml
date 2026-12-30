@@ -1,0 +1,59 @@
+# Local demo. Only the gateway is published, and only on this machine's loopback address.
+name: remote-mcp-catalog
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  tmpfs: [/tmp]
+
+services:
+  backend:
+    <<: *hardening
+    build: { context: ., target: backend }
+    env_file: ['${SECRETS_DIR:-.secrets}/backend.env']
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      DB_PATH: /data/catalog.sqlite
+      SEED_FIXTURE_PROJECTS: 'true'
+    volumes: ['catalog_data:/data']
+    networks: [private]
+    restart: unless-stopped
+
+  gateway:
+    <<: *hardening
+    build: { context: ., target: gateway }
+    env_file: ['${SECRETS_DIR:-.secrets}/gateway.env']
+    environment:
+      DEPLOYMENT: local
+      AUTH_MODE: local_bearer
+      HOST: 0.0.0.0
+      LOCAL_CONTAINER_BIND: 'true'
+      PORT: 3000
+      BACKEND_URL: http://backend:3001
+      ALLOWED_HOSTS: localhost,127.0.0.1,gateway
+      ALLOWED_ORIGINS: ''
+    ports: ['127.0.0.1:${GATEWAY_PORT:-8931}:3000']
+    networks: [private, edge]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Usage: docker compose run --rm demo
+  demo:
+    <<: *hardening
+    build: { context: ., target: demo }
+    profiles: [tools]
+    env_file: ['${SECRETS_DIR:-.secrets}/client.env']
+    environment:
+      MCP_URL: http://gateway:3000/mcp
+    networks: [edge]
+
+networks:
+  private:
+    internal: true
+  edge:
+
+volumes:
+  catalog_data:

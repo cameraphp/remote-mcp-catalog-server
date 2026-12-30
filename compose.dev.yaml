@@ -1,0 +1,21 @@
+# Toolbox for every npm, build, lint and test command. No port is published.
+name: remote-mcp-catalog-dev
+
+services:
+  dev:
+    build:
+      context: .
+      target: dev
+    image: remote-mcp-catalog-dev:local
+    init: true
+    stop_grace_period: 2s
+    volumes:
+      - .:/work
+      - node_modules:/work/node_modules
+      - test_data:/data
+    environment:
+      LAB_DATA_DIR: /data
+
+volumes:
+  node_modules:
+  test_data:

@@ -1,0 +1,44 @@
+{
+  "name": "remote-mcp-catalog-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server lab: Streamable HTTP gateway over a separate mock catalog backend, with synthetic furniture data.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.1 <25"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "node scripts/clean-dist.ts && tsc -p tsconfig.build.json",
+    "test:unit": "node --test \"tests/unit/**/*.test.ts\"",
+    "test:integration": "node --test \"tests/integration/**/*.test.ts\"",
+    "test:security": "node --test \"tests/security/**/*.test.ts\"",
+    "check": "npm run check:node && npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test:unit && npm run test:integration && npm run test:security",
+    "check:node": "node scripts/check-node-pin.ts",
+    "setup:local": "node scripts/setup-local.ts",
+    "smoke:remote": "node scripts/smoke-remote.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/express": "2.0.3",
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "express": "5.3.0",
+    "jose": "6.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
+  }
+}

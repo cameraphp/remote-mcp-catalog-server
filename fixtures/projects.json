@@ -1,0 +1,16 @@
+{
+  "issuer": "urn:lab:local",
+  "principals": [
+    {
+      "sub": "designer-a",
+      "projects": [
+        { "id": "prj_a_living_room", "name": "Living room (synthetic)", "is_default": true },
+        { "id": "prj_a_studio", "name": "Studio (synthetic)", "is_default": false }
+      ]
+    },
+    {
+      "sub": "designer-b",
+      "projects": [{ "id": "prj_b_loft", "name": "Loft (synthetic)", "is_default": true }]
+    }
+  ]
+}

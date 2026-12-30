@@ -1,0 +1,32 @@
+# Connecting a client
+
+## Local, tested
+
+- `docker compose run --rm demo` uses the official v2 client and negotiates protocol 2026-07-28.
+- The integration tests also use the pinned v1 client (`@modelcontextprotocol/sdk` 1.32.3) with a 2025 protocol version.
+
+Any other client that can send a fixed `Authorization` header can use `http://127.0.0.1:8931/mcp` with a token from
+`.secrets/client.env`. Keep that file off screen recordings. MCP Inspector should work this way, but it has not been tested
+here.
+
+A header that you set by hand proves that the tools work. It does not prove OAuth or that an assistant can connect.
+
+## Claude — NOT_RUN
+
+Requires Milestones B and C: a public HTTPS `/mcp` URL and a real authorization server.
+
+1. Read the current [connector authentication guide](https://claude.com/docs/connectors/building/authentication).
+2. Register a client with the authorization server. Use the redirect URI from that guide or from the connector screen.
+3. Add the custom connector with the exact `/mcp` URL and the client details. The client ID and secret fields are not a place
+   for a static API token.
+4. Sign in as a test user who has a project (see [deployment](deployment.md#give-a-test-user-a-project)).
+5. Run search, details, compare and an approved save. Then check read-only denial and that the save persisted.
+6. Record what the client actually asked the user to approve.
+
+## ChatGPT — NOT_RUN
+
+Optional, with the same requirements. Availability of custom MCP servers and of write actions depends on the plan and
+workspace; check the [current help page](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+If the account cannot run writes, record `BLOCKED_CLIENT_CAPABILITY` for writes. That is not a server failure.
+
+One client working says nothing about another. Each needs its own dated result.
