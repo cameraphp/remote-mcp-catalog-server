@@ -28,6 +28,5 @@ Test names start with the requirement ID they cover. Results and dates are in [d
 ## Milestones
 
 - **A:** implemented and validated locally and in Docker.
-- **B:** real sign-ins by two users passed against the local public profile on 2026-12-31. Rotation of refresh tokens was off at the
-  authorization server and is still open.
+- **B:** real sign-ins by two users passed against the local public profile on 2026-12-31, including refresh token rotation.
 - **C:** templates and release build prepared; nothing is deployed.

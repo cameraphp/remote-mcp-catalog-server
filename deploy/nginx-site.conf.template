@@ -35,11 +35,16 @@ server {
 
     ssl_certificate /etc/letsencrypt/live/mcp-catalog.solidscripts.io/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/mcp-catalog.solidscripts.io/privkey.pem;
+    # A request sent as TLS early data could be replayed.
+    ssl_early_data off;
 
     client_max_body_size 64k;
     client_body_timeout 15s;
     limit_req zone=remote_mcp_catalog burst=40 nodelay;
     limit_req_status 429;
+
+    # Own error pages: a server-wide error_page would otherwise apply and could change the status.
+    error_page 502 504 = @unavailable;
 
     # Shared by both locations below. X-Forwarded-For replaces whatever the client sent.
     proxy_http_version 1.1;
@@ -55,6 +60,10 @@ server {
     }
     location ^~ /.well-known/oauth-protected-resource {
         proxy_pass http://127.0.0.1:8931;
+    }
+    location @unavailable {
+        default_type application/json;
+        return 503 '{"error":"temporarily_unavailable"}';
     }
     # Health and readiness stay on loopback.
     location / {

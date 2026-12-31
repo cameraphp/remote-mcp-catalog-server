@@ -11,7 +11,7 @@ Runs are from 2026-12-30 and, for Milestone B, 2026-12-31 (UTC), on Windows 11 w
 | Docker acceptance                                   | `PASSED`               | `scripts/docker-acceptance.sh`, below        |
 | Hosted CI                                           | `PASSED`               | Commits `41b25ef` and `8ed27af`; links below |
 | Live OAuth sign-in, token and refresh               | `PASSED`               | Auth0, gateway on loopback; section below    |
-| Refresh token rotation                              | `FAILED`               | Off in the test application; still open      |
+| Refresh token rotation                              | `PASSED`               | Second attempt, after a setting was changed  |
 | Public HTTPS requests from outside the host         | `BLOCKED_PREREQUISITE` | Nothing is deployed                          |
 | Claude acceptance                                   | `NOT_RUN`              | Needs the row above                          |
 | ChatGPT reads / writes                              | `NOT_RUN` / `NOT_RUN`  | Same, and depends on the account's plan      |
@@ -49,23 +49,27 @@ tests start the backend and the gateway as separate processes with temporary dat
 
 ## Live sign-in with Auth0
 
-2026-12-31, 03:19 to 03:30 UTC. Issuer `https://dev-623k1iypprrq7lvc.us.auth0.com/`. The gateway ran from `compose.public.yaml` on
+2026-12-31, 03:19 to 03:39 UTC. Issuer `https://dev-623k1iypprrq7lvc.us.auth0.com/`. The gateway ran from `compose.public.yaml` on
 loopback, with the public settings and the public resource URL. Two test users signed in by hand in a browser, through
 `scripts/oauth-login.ts`. The checks are the phases of `scripts/live-check.ts`, unless noted.
 
-| Check                                                             | Result                                                             |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Discovery at startup                                              | Passed                                                             |
-| Authorization code + PKCE S256, `resource`, `state` and `iss`     | Passed, three sign-ins                                             |
-| Access token                                                      | Header type `at+jwt`, the exact audience, valid for one hour       |
-| User 1, both scopes: search, details, comparison, save, same save | Passed; one revision and one audit event                           |
-| User 1, only `catalog:read`                                       | Reads passed; save got 403; the stored project did not change      |
-| User 2 saves to user 1's project                                  | `PROJECT_NOT_FOUND`; a save to the own project passed              |
-| No token, changed token, real ID token                            | 401 each                                                           |
-| User 1's valid token at a gateway with another audience           | 401, logged reason `aud`; a second gateway was started for this    |
-| Refresh                                                           | Passed; the new access token works                                 |
-| Refresh token rotation                                            | **Failed:** the issuer returned no new refresh token (tried twice) |
-| Service logs searched for tokens, subjects and notes              | None found                                                         |
+| Check                                                             | Result                                                                          |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Discovery at startup                                              | Passed                                                                          |
+| Authorization code + PKCE S256, `resource`, `state` and `iss`     | Passed, four sign-ins                                                           |
+| Access token                                                      | Header type `at+jwt`, the exact audience, valid for one hour                    |
+| User 1, both scopes: search, details, comparison, save, same save | Passed; one revision and one audit event                                        |
+| User 1, only `catalog:read`                                       | Reads passed; save got 403; the stored project did not change                   |
+| User 2 saves to user 1's project                                  | `PROJECT_NOT_FOUND`; a save to the own project passed                           |
+| No token, changed token, real ID token                            | 401 each                                                                        |
+| User 1's valid token at a gateway with another audience           | 401, logged reason `aud`; a second gateway was started for this                 |
+| Refresh                                                           | Passed; the new access token works                                              |
+| Refresh token rotation, 03:25 UTC                                 | **Failed:** rotation was off at the issuer, which returned no new refresh token |
+| Refresh token rotation, 03:38 UTC, after it was turned on         | Passed; a different refresh token, and the new access token works               |
+| Old refresh token used again                                      | Refused with `invalid_grant`; the issuer then refused the newest one as well    |
+| Service logs searched for tokens, subjects and notes              | None found                                                                      |
+
+The test application has a rotation overlap of 0 seconds, so the reuse check is strict.
 
 Unknown resources and callback addresses were refused by the issuer, and the sign-in page offered no public sign-up.
 
@@ -119,3 +123,5 @@ cover, so they are not test-first.
 - Key rotation at the issuer was not exercised.
 - MCP Inspector was not used.
 - No load, latency or coverage was measured.
+- The systemd units and the nginx site have not run on the real host. The nginx template passed `nginx -t` and request checks in a
+  container, with server-wide settings like those of the host.

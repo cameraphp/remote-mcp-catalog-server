@@ -13,7 +13,7 @@ Resumable checkpoint, 2026-12-31.
 | A2    | Token verification, metadata, challenges, Host/Origin, limits, safe startup | Done; tests passed             |
 | A3    | Runtime images, Docker acceptance, CI workflow, documentation               | Done; Docker acceptance passed |
 | B1    | Sign-in scopes in the 401, test sign-in client, public profile, release     | Done; tests passed             |
-| B2    | Real sign-ins with two users, checked against the local public profile      | Done; one open problem below   |
+| B2    | Real sign-ins with two users, checked against the local public profile      | Done; all checks passed        |
 
 The table lists finished slices only. Each slice was checked before the next one started. This report was a stub until A3 and was
 then written for all three A slices.
@@ -38,8 +38,6 @@ Versions, commands, exit codes and test counts: [docs/evidence.md](docs/evidence
 
 ## Open problems
 
-- Refresh token rotation was off in the Auth0 test application on 2026-12-31. A refresh works, but the refresh token stays the same.
-  It is a setting of the authorization server and has to be turned on and checked again.
 - The Auth0 tenant was in its automatic trial period during the checks. They must be repeated on the Free plan when it ends.
 
 Other limits are listed in the README and in `docs/security.md`.
