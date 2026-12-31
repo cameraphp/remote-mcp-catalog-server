@@ -38,6 +38,15 @@ COPY --from=production-dependencies /app/package.json ./
 COPY --from=production-dependencies /app/node_modules node_modules
 COPY --from=build /app/dist/packages dist/packages
 
+# Files for a host without Docker, exported by deploy/build-release.sh. Dependencies are plain JavaScript.
+FROM scratch AS release
+COPY --from=runtime /app/package.json ./
+COPY --from=runtime /app/node_modules node_modules
+COPY --from=build /app/dist/packages dist/packages
+COPY --from=build /app/dist/apps dist/apps
+COPY --from=build /app/dist/fixtures dist/fixtures
+COPY --from=build /app/dist/scripts/seed-project-owner.js /app/dist/scripts/read-project.js dist/scripts/
+
 # The gateway image has no catalog fixture: every product it returns came from the backend over HTTP.
 FROM runtime AS gateway
 COPY --from=build /app/dist/apps/mcp dist/apps/mcp

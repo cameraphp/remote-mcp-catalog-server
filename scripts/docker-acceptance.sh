@@ -70,6 +70,14 @@ step 'Backend stopped'
 docker compose stop backend
 docker compose run --rm --no-deps -T demo backend-down
 
+step 'Public profile'
+# The settings must be valid and the gateway must still refuse to start, because this issuer does not exist.
+refusal="$(OAUTH_ISSUER=https://issuer.example.test/ PUBLIC_SECRETS_DIR="$SECRETS_DIR" \
+  docker compose -f compose.public.yaml run --rm --no-deps -T gateway 2>&1 || true)"
+grep -qF 'The issuer does not publish usable authorization server metadata.' <<<"$refusal" ||
+  fail 'the public profile did not stop at issuer discovery'
+echo 'The public settings are valid, and the gateway does not start without a real issuer.'
+
 step 'Log redaction'
 logs="$(docker compose logs --no-color backend gateway)"
 [ -n "$logs" ] || fail 'there are no logs to inspect'

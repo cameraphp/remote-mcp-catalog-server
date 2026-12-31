@@ -77,6 +77,7 @@ test('OAuth resource server with controlled keys (not a live OAuth flow)', async
       assert.equal(response.status, 401, name);
       const challenge = response.headers.get('www-authenticate') ?? '';
       assert.ok(challenge.includes(`resource_metadata="${METADATA_URL}"`), name);
+      assert.match(challenge, /scope="catalog:read projects:write"/, name);
       assert.doesNotMatch(challenge, /projects:read|offline_access/, name);
     }
   });
@@ -137,6 +138,14 @@ test('OAuth resource server with controlled keys (not a live OAuth flow)', async
     const lookalike = await lab.connect(await issuer.sign({ sub: 'designer-a' }));
     const denied = await lookalike.callTool({ name: 'save_to_project', arguments: args });
     assert.equal(toolError(denied).code, 'PROJECT_NOT_FOUND');
+  });
+
+  await t.test('R-SEC-3 refusals are logged with a reason and without token contents', () => {
+    const logs = lab.gateway.logs();
+    for (const reason of ['ERR_JWT_EXPIRED', 'ERR_JWT_CLAIM_VALIDATION_FAILED:aud', 'token_type', 'id_token']) {
+      assert.ok(logs.includes(`"event":"auth_refused"`) && logs.includes(`"reason":"${reason}"`), reason);
+    }
+    assert.doesNotMatch(logs, /eyJ|user-1|other\.example\.test|shared-client/);
   });
 
   await t.test('R-SEC-2 the key set is cached between requests', () => {

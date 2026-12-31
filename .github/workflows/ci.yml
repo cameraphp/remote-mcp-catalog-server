@@ -41,3 +41,4 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/docker-acceptance.sh
+      - run: bash deploy/build-release.sh

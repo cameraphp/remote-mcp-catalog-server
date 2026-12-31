@@ -11,6 +11,20 @@ here.
 
 A header that you set by hand proves that the tools work. It does not prove OAuth or that an assistant can connect.
 
+## Test sign-in client
+
+`scripts/oauth-login.ts` signs a test user in through a real browser and stores the token for the other scripts. Put
+`OAUTH_ISSUER` and `OAUTH_CLIENT_ID` (a public native client with the callback `http://127.0.0.1:8941/callback`) in
+`.secrets/oauth.env`, then:
+
+```powershell
+docker compose -f compose.dev.yaml run --rm --service-ports login login user1 catalog:read projects:write offline_access
+docker compose -f compose.dev.yaml run --rm login refresh user1
+```
+
+It prints the sign-in address, then the token's issuer, audience, scopes, header type and expiry. So far it has run only against
+a controlled issuer in the tests.
+
 ## Claude — NOT_RUN
 
 Requires Milestones B and C: a public HTTPS `/mcp` URL and a real authorization server.

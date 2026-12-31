@@ -4,9 +4,12 @@ Written 2026-12-30, before implementation. IDs are stable; tests and evidence re
 
 ## Scope
 
-Milestone A only: a local, tested MCP gateway in front of a separate mock backend, with synthetic furniture data.
-Live OAuth (Milestone B) and public hosting with a real assistant client (Milestone C) are out of scope and stay
-`BLOCKED_PREREQUISITE` / `NOT_RUN`.
+- **Milestone A:** a local, tested MCP gateway in front of a separate mock backend, with synthetic furniture data.
+- **Milestone B** (added 2026-12-30): a person signs in through a real authorization server and the gateway accepts the token.
+- **Milestone C** (added 2026-12-30): the same gateway runs at `https://mcp-catalog.solidscripts.io/mcp` and Claude uses it as
+  a custom connector.
+
+`validation.md` has the state of each one.
 
 ## Defaults
 
@@ -70,11 +73,20 @@ Live OAuth (Milestone B) and public hosting with a real assistant client (Milest
 - **R-AUTH-2** `AUTH_MODE=oauth`: resource server only. Verifies issuer, signature, algorithm, audience, expiry, not-before
   and scopes with an established library; rejects ID tokens. Identity is `iss` + `sub`, never `client_id`.
 - **R-AUTH-3** Every tool requires `catalog:read`; save also requires `projects:write`. 401 for missing or invalid tokens,
-  403 `insufficient_scope` otherwise, before any mutation.
+  403 `insufficient_scope` otherwise, before any mutation. A 401 names `catalog:read projects:write`, because clients request
+  exactly the scopes in that challenge; a 403 names only the scopes of the refused operation.
 - **R-AUTH-4** RFC 9728 metadata at the path-specific well-known URL with a root fallback; `resource` is the configured
   canonical `/mcp` URL and never derived from request headers.
 - **R-AUTH-5** `projects:read` protects only the private backend verification endpoint. Neither it nor `offline_access`
   appears in `scopes_supported` or in challenges.
+
+## Test sign-in client
+
+- **R-LOGIN-1** `scripts/oauth-login.ts` uses authorization code + PKCE S256, a random state, a one-shot loopback callback and
+  the exact `resource` in authorization, token and refresh requests. Tokens are stored in `.secrets/` and never printed.
+- **R-LOGIN-2** A wrong or missing state, a wrong issuer, or a missing issuer that the server advertises stops the sign-in
+  before the code is used.
+- **R-LOGIN-3** The token is checked with the gateway's own rules. A token it would refuse is reported as a failure.
 
 ## Transport and operations
 

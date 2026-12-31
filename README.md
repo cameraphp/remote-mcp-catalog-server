@@ -17,8 +17,8 @@ furniture company, assistant vendor or the MCP project.
 | Token verification with controlled keys             | Passed locally; test keys, not a real sign-in                    |
 | Docker acceptance                                   | Passed locally                                                   |
 | Hosted CI                                           | Passed; the exact run is in [docs/evidence.md](docs/evidence.md) |
-| Live OAuth authorization-code sign-in               | Pending: needs an authorization server                           |
-| Public HTTPS endpoint and real assistant acceptance | Pending: needs approved hosting and Milestone B                  |
+| Live OAuth authorization-code sign-in               | Pending: test client ready, needs an authorization server        |
+| Public HTTPS endpoint and real assistant acceptance | Pending: templates ready, nothing deployed; needs Milestone B    |
 
 ## Architecture
 
@@ -125,7 +125,7 @@ widgets.
 
 - [Architecture](docs/architecture.md) and [security](docs/security.md)
 - [Connecting a client](docs/client-connection.md)
-- [Deployment preparation](docs/deployment.md)
+- [Deployment preparation](docs/deployment.md), with templates in [`deploy/`](deploy)
 - [Demo runbook](docs/demo-runbook.md)
 - [Evidence](docs/evidence.md) and [build report](BUILD_REPORT.md)
 - [Requirements, plan and validation](specs/2026-12-30-remote-mcp-catalog-server/requirements.md)

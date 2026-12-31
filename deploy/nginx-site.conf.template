@@ -1,0 +1,63 @@
+# Template: one nginx site for mcp-catalog.solidscripts.io. Replace __LISTEN_ADDRESS__ with the address form that the other
+# sites on the server use. nginx matches the address before the name, so a plain "listen 443" could lose to another site's
+# address-specific default_server.
+#
+# Install the part above the HTTPS marker first, request the certificate, then install the whole file.
+
+limit_req_zone $binary_remote_addr zone=remote_mcp_catalog:1m rate=10r/s;
+# No client address, query string or request header is logged.
+log_format remote_mcp_catalog '$time_iso8601 $request_method $uri $status $body_bytes_sent $request_time';
+
+server {
+    listen __LISTEN_ADDRESS__:80;
+    server_name mcp-catalog.solidscripts.io;
+    server_tokens off;
+    access_log /var/log/nginx/mcp-catalog.solidscripts.io.access.log remote_mcp_catalog;
+    error_log /var/log/nginx/mcp-catalog.solidscripts.io.error.log;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/mcp-catalog.solidscripts.io;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+    location / {
+        return 301 https://mcp-catalog.solidscripts.io$request_uri;
+    }
+}
+
+# ---- HTTPS: add from here once the certificate exists ----
+server {
+    listen __LISTEN_ADDRESS__:443 ssl;
+    server_name mcp-catalog.solidscripts.io;
+    server_tokens off;
+    access_log /var/log/nginx/mcp-catalog.solidscripts.io.access.log remote_mcp_catalog;
+    error_log /var/log/nginx/mcp-catalog.solidscripts.io.error.log;
+
+    ssl_certificate /etc/letsencrypt/live/mcp-catalog.solidscripts.io/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mcp-catalog.solidscripts.io/privkey.pem;
+
+    client_max_body_size 64k;
+    client_body_timeout 15s;
+    limit_req zone=remote_mcp_catalog burst=40 nodelay;
+    limit_req_status 429;
+
+    # Shared by both locations below. X-Forwarded-For replaces whatever the client sent.
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Connection "";
+    proxy_connect_timeout 5s;
+    proxy_read_timeout 30s;
+
+    location = /mcp {
+        proxy_pass http://127.0.0.1:8931;
+    }
+    location ^~ /.well-known/oauth-protected-resource {
+        proxy_pass http://127.0.0.1:8931;
+    }
+    # Health and readiness stay on loopback.
+    location / {
+        return 404;
+    }
+}

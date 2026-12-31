@@ -36,7 +36,9 @@ test('local bearer access', async (t) => {
     for (const headers of attempts) {
       const response = await post(headers);
       assert.equal(response.status, 401, JSON.stringify(headers));
-      assert.match(response.headers.get('www-authenticate') ?? '', /^Bearer /);
+      const challenge = response.headers.get('www-authenticate') ?? '';
+      assert.match(challenge, /^Bearer /);
+      assert.match(challenge, /scope="catalog:read projects:write"/, 'sign-in must request every tool scope');
     }
   });
 

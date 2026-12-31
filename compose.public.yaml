@@ -1,0 +1,53 @@
+# Local rehearsal of the public profile with a real authorization server. This is not a public deployment: the gateway is
+# published on loopback only. Set OAUTH_ISSUER and run "npm run setup:local -- public" first.
+name: remote-mcp-catalog-public
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  tmpfs: [/tmp]
+
+services:
+  backend:
+    <<: *hardening
+    build: { context: ., target: backend }
+    env_file: ['${PUBLIC_SECRETS_DIR:-.secrets/public}/backend.env']
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      DB_PATH: /data/catalog.sqlite
+    volumes: ['catalog_data:/data']
+    networks: [private]
+    restart: unless-stopped
+
+  gateway:
+    <<: *hardening
+    build: { context: ., target: gateway }
+    env_file: ['${PUBLIC_SECRETS_DIR:-.secrets/public}/gateway.env']
+    environment:
+      DEPLOYMENT: public
+      AUTH_MODE: oauth
+      HOST: 0.0.0.0
+      PORT: 3000
+      BACKEND_URL: http://backend:3001
+      MCP_RESOURCE_URL: https://mcp-catalog.solidscripts.io/mcp
+      OAUTH_ISSUER: ${OAUTH_ISSUER:?set OAUTH_ISSUER to the exact issuer URL}
+      OAUTH_ALGORITHMS: RS256
+      ALLOWED_HOSTS: mcp-catalog.solidscripts.io,127.0.0.1
+      ALLOWED_ORIGINS: ''
+      TRUSTED_PROXY_HOPS: 0
+    ports: ['127.0.0.1:${GATEWAY_PORT:-8933}:3000']
+    # "edge" also gives the gateway its outbound HTTPS route to the issuer.
+    networks: [private, edge]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  private:
+    internal: true
+  edge:
+
+volumes:
+  catalog_data:

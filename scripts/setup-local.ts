@@ -2,9 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Generates local-only secrets for the Compose demo. The directory is ignored by Git and no secret is printed. */
-const directory = process.env.SECRETS_DIR ?? '.secrets';
-const files = ['backend.env', 'gateway.env', 'client.env'].map((name) => join(directory, name));
+/**
+ * Generates local secrets for the Compose files. The directory is ignored by Git and no secret is printed.
+ *   setup-local           demo with static tokens (compose.yaml)
+ *   setup-local public    public profile rehearsal (compose.public.yaml): service secrets only, no static tokens
+ */
+const isPublic = process.argv[2] === 'public';
+const directory = process.env.SECRETS_DIR ?? (isPublic ? '.secrets/public' : '.secrets');
+const names = isPublic ? ['backend.env', 'gateway.env'] : ['backend.env', 'gateway.env', 'client.env'];
+const files = names.map((name) => join(directory, name));
 if (files.some((file) => existsSync(file))) {
   console.log('Local secrets already exist; nothing was changed.');
   process.exit(0);
@@ -22,7 +28,7 @@ const contents = [
   [`SERVICE_CREDENTIAL=${serviceCredential}`, `CURSOR_SECRET=${secret()}`],
   [
     `SERVICE_CREDENTIAL=${serviceCredential}`,
-    `LOCAL_TOKENS=${Buffer.from(JSON.stringify(tokens)).toString('base64url')}`,
+    ...(isPublic ? [] : [`LOCAL_TOKENS=${Buffer.from(JSON.stringify(tokens)).toString('base64url')}`]),
   ],
   [`TOKEN_WRITER_A=${writerA}`, `TOKEN_READER_A=${readerA}`, `TOKEN_WRITER_B=${writerB}`],
 ];

@@ -2,15 +2,18 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { TestContext } from 'node:test';
 import { exportJWK, generateKeyPair, SignJWT, type CryptoKey, type JWK } from 'jose';
+import type { OAuthFlow } from './oauth-flow.ts';
 
 /**
  * A controlled key server for verification tests. It publishes discovery metadata and a JWKS and signs whatever claims a
- * test asks for. It has no login, authorization or token endpoint, so passing these tests is not a live OAuth flow.
+ * test asks for. Authorization and token endpoints exist only when a test plugs in oauth-flow.ts, and nobody signs in
+ * there, so passing these tests is not a live OAuth flow.
  */
 export interface TestIssuer {
   issuer: string;
   jwksRequests: () => number;
   failJwks: (fail: boolean) => void;
+  useFlow: (flow: OAuthFlow) => void;
   sign: (claims?: Record<string, unknown>, options?: SignOptions) => Promise<string>;
   publicJwk: JWK;
 }
@@ -30,6 +33,7 @@ export async function startIssuer(t: TestContext, metadata: Record<string, unkno
   let jwksRequests = 0;
   let jwksDown = false;
   let issuer = '';
+  let flow: OAuthFlow | undefined;
 
   const server = createServer((req, res) => {
     const send = (status: number, body: unknown) => {
@@ -51,7 +55,9 @@ export async function startIssuer(t: TestContext, metadata: Record<string, unkno
       if (jwksDown) send(500, {});
       else send(200, { keys: [publicJwk] });
     } else {
-      send(404, {});
+      void (flow?.handle(req, res) ?? Promise.resolve(false)).then((handled) => {
+        if (!handled) send(404, {});
+      });
     }
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -67,6 +73,9 @@ export async function startIssuer(t: TestContext, metadata: Record<string, unkno
     jwksRequests: () => jwksRequests,
     failJwks: (fail) => {
       jwksDown = fail;
+    },
+    useFlow: (next) => {
+      flow = next;
     },
     sign: async (claims = {}, options = {}) => {
       const now = Math.floor(Date.now() / 1000);

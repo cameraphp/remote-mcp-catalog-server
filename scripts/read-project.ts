@@ -2,14 +2,15 @@ import { encodePrincipal, PRINCIPAL_HEADER, projectViewSchema, SCOPES } from '..
 import { requiredSecret } from '../packages/runtime/env.ts';
 
 /**
- * Operator check, run inside the backend container: shows the stored default project of a fixture principal through the
- * private API. Notes are left out of the output.
+ * Operator check, run next to the backend: shows a stored default project through the private API. The user is a fixture
+ * principal named in the argument, or the one in OWNER_ISSUER and OWNER_SUBJECT. Notes and the user are not printed.
  */
-const sub = process.argv[2] ?? 'designer-a';
+const iss = process.env.OWNER_ISSUER ?? 'urn:lab:local';
+const sub = process.env.OWNER_SUBJECT ?? process.argv[2] ?? 'designer-a';
 const response = await fetch(`http://127.0.0.1:${process.env.PORT ?? '3001'}/internal/projects/default`, {
   headers: {
     authorization: `Bearer ${requiredSecret(process.env, 'SERVICE_CREDENTIAL')}`,
-    [PRINCIPAL_HEADER]: encodePrincipal({ iss: 'urn:lab:local', sub, scopes: [SCOPES.projectsRead] }),
+    [PRINCIPAL_HEADER]: encodePrincipal({ iss, sub, scopes: [SCOPES.projectsRead] }),
   },
 });
 if (!response.ok) {

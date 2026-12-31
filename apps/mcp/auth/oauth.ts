@@ -115,7 +115,11 @@ const ID_TOKEN_CLAIMS = ['nonce', 'at_hash', 'c_hash'];
 
 export function createJwtVerifier(config: OAuthConfig, keys: JWTVerifyGetKey): OAuthTokenVerifier {
   const audience = config.resourceUrl.href;
-  const invalid = () => new OAuthError(OAuthErrorCode.InvalidToken, 'The access token is not valid for this resource');
+  /** The caller always gets the same message; the reason code is for the gateway's log. */
+  const invalid = (reason: string) =>
+    Object.assign(new OAuthError(OAuthErrorCode.InvalidToken, 'The access token is not valid for this resource'), {
+      cause: reason,
+    });
 
   return {
     async verifyAccessToken(token) {
@@ -133,12 +137,14 @@ export function createJwtVerifier(config: OAuthConfig, keys: JWTVerifyGetKey): O
       } catch (error) {
         // Key set outages are our problem, not the caller's: they surface as 500 and never let a token through.
         if (isKeySetFailure(error)) throw new Error('key set unavailable', { cause: error });
-        throw invalid();
+        throw invalid(reasonOf(error));
       }
 
       const typeOk = type !== undefined && ACCESS_TOKEN_TYPES.includes(type);
       const isIdToken = ID_TOKEN_CLAIMS.some((claim) => claim in payload) || payload.token_use === 'id';
-      if ((config.requireAccessTokenType && !typeOk) || isIdToken || !payload.sub) throw invalid();
+      if (isIdToken) throw invalid('id_token');
+      if (config.requireAccessTokenType && !typeOk) throw invalid('token_type');
+      if (!payload.sub) throw invalid('no_subject');
 
       const clientId = payload.client_id ?? payload.azp;
       return {
@@ -151,6 +157,12 @@ export function createJwtVerifier(config: OAuthConfig, keys: JWTVerifyGetKey): O
       };
     },
   };
+}
+
+/** jose error codes and claim names are fixed strings; its messages are not used. */
+function reasonOf(error: unknown): string {
+  if (error instanceof errors.JWTClaimValidationFailed) return `${error.code}:${error.claim}`;
+  return error instanceof errors.JOSEError ? error.code : 'unknown';
 }
 
 function isKeySetFailure(error: unknown): boolean {

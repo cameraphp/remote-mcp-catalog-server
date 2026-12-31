@@ -22,7 +22,13 @@ run on the host.
 Behaviour tests are written and run before the code of each slice. `validation.md` records the red and green runs that were
 actually observed.
 
+4. **B** sign-in scopes in the 401, a test sign-in client, a public profile, then a real sign-in checked locally.
+5. **C** a release archive, two systemd services and one nginx site on an existing host, then checks from outside and in Claude.
+
 ## Decisions
+
+- **No Docker on the public host.** The release archive runs with the official Node binary of the pinned version. Compose covers
+  the demo and the local rehearsal of the public profile.
 
 - **Cursors** are HMAC-signed keyset positions. They hold no user data and no server state.
 - **Idempotency scope** is principal + project + key. The hash covers the resolved project, product, quantity and note.

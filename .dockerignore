@@ -2,6 +2,8 @@
 .github
 node_modules
 dist
+release
+deploy
 .env*
 !.env.example
 .secrets

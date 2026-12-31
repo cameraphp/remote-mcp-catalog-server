@@ -18,6 +18,8 @@ start if the issuer differs, PKCE with S256 is missing, or an endpoint is not HT
 
 These rules are tested with controlled keys. **A real sign-in has not been tested.**
 
+`scripts/oauth-login.ts` is a test client, not part of the server. It keeps tokens in `.secrets/`, which Git ignores.
+
 ## Scopes
 
 | Scope            | Protects                                                                         |
@@ -26,7 +28,8 @@ These rules are tested with controlled keys. **A real sign-in has not been teste
 | `projects:write` | `save_to_project`, in addition to `catalog:read`                                 |
 | `projects:read`  | Only the private backend endpoint used for verification; never advertised to MCP |
 
-A missing or invalid token gets 401. A valid token without the needed scope gets 403 with all scopes for that operation, before
+A missing or invalid token gets 401, and that challenge names both advertised scopes so that a sign-in asks for them. Reading still
+needs only `catalog:read`. A valid token without the needed scope gets 403 with all scopes for that operation, before
 the tool runs. The backend checks scopes again.
 
 The resource metadata is served at `/.well-known/oauth-protected-resource/mcp` and at the root fallback. Its URLs come from
@@ -34,20 +37,20 @@ configuration, never from request headers.
 
 ## Threats and answers
 
-| Threat                              | Answer                                                                                  |
-| ----------------------------------- | --------------------------------------------------------------------------------------- |
-| Acting as another user              | Identity comes only from the token; identity fields and headers from callers do nothing |
-| Probing for other users' projects   | Missing and foreign projects give the same answer                                       |
-| Token meant for another service     | Exact audience check; the token is not forwarded                                        |
-| Direct calls to the backend         | Private network, no host port, service credential compared in constant time             |
-| DNS rebinding and hostile web pages | Host allowlist and exact Origin allowlist                                               |
-| Duplicate saves after a lost answer | Required idempotency key and stored receipts                                            |
-| Tampered cursors                    | HMAC signature, revision and filter binding                                             |
-| SQL injection                       | Bound parameters; column names come from constants                                      |
-| Instructions hidden in catalog text | Length limits, quoted and labelled as data; no tool runs anything from it               |
-| Floods and slow requests            | Rate, body, header and time limits                                                      |
-| Secrets in logs                     | Only named fields are logged; users appear as a keyed hash that changes on restart      |
-| Unsafe public configuration         | Public is the default profile, and startup fails on anything incomplete                 |
+| Threat                              | Answer                                                                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Acting as another user              | Identity comes only from the token; identity fields and headers from callers do nothing                                 |
+| Probing for other users' projects   | Missing and foreign projects give the same answer                                                                       |
+| Token meant for another service     | Exact audience check; the token is not forwarded                                                                        |
+| Direct calls to the backend         | Private network, no host port, service credential compared in constant time                                             |
+| DNS rebinding and hostile web pages | Host allowlist and exact Origin allowlist                                                                               |
+| Duplicate saves after a lost answer | Required idempotency key and stored receipts                                                                            |
+| Tampered cursors                    | HMAC signature, revision and filter binding                                                                             |
+| SQL injection                       | Bound parameters; column names come from constants                                                                      |
+| Instructions hidden in catalog text | Length limits, quoted and labelled as data; no tool runs anything from it                                               |
+| Floods and slow requests            | Rate, body, header and time limits                                                                                      |
+| Secrets in logs                     | Only named fields are logged; users appear as a keyed hash that changes on restart, and refusals as a fixed reason code |
+| Unsafe public configuration         | Public is the default profile, and startup fails on anything incomplete                                                 |
 
 ## Remaining limits
 

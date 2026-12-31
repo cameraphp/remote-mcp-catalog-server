@@ -1,4 +1,4 @@
-# Toolbox for every npm, build, lint and test command. No port is published.
+# Toolbox for every npm, build, lint and test command. Only the sign-in service publishes a port, and only while it runs.
 name: remote-mcp-catalog-dev
 
 services:
@@ -15,6 +15,22 @@ services:
       - test_data:/data
     environment:
       LAB_DATA_DIR: /data
+
+  # Browser sign-in against a real issuer; settings come from .secrets/oauth.env (OAUTH_ISSUER and OAUTH_CLIENT_ID).
+  #   docker compose -f compose.dev.yaml run --rm --service-ports login login user1 catalog:read projects:write
+  login:
+    image: remote-mcp-catalog-dev:local
+    profiles: [login]
+    init: true
+    entrypoint: [node, scripts/oauth-login.ts]
+    env_file: [{ path: .secrets/oauth.env, required: false }]
+    environment:
+      MCP_RESOURCE_URL: https://mcp-catalog.solidscripts.io/mcp
+      OAUTH_CALLBACK_BIND: 0.0.0.0
+    ports: ['127.0.0.1:8941:8941']
+    volumes:
+      - .:/work
+      - node_modules:/work/node_modules
 
 volumes:
   node_modules:

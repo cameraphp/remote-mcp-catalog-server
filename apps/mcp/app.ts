@@ -1,4 +1,3 @@
-import { requireBearerAuth } from '@modelcontextprotocol/express';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler, type McpHttpHandler, type OAuthTokenVerifier } from '@modelcontextprotocol/server';
 import express, { type Express } from 'express';
@@ -11,6 +10,7 @@ import {
   allowHosts,
   allowOrigins,
   attachRequestId,
+  authenticate,
   handleErrors,
   limitByIp,
   limitByPrincipal,
@@ -60,9 +60,11 @@ export function createGatewayApp(dependencies: GatewayDependencies): { app: Expr
   app.all(
     '/mcp',
     allowOrigins(config.allowedOrigins),
-    requireBearerAuth({
+    authenticate({
       verifier,
       requiredScopes: [SCOPES.catalogRead],
+      signInScopes: [SCOPES.catalogRead, SCOPES.projectsWrite],
+      log,
       ...(oauth ? { resourceMetadataUrl: oauth.metadataUrl, expectedResource: oauth.resourceUrl } : {}),
     }),
     attachRequestId,

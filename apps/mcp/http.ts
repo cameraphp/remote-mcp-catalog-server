@@ -1,6 +1,13 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { hostHeaderValidation } from '@modelcontextprotocol/express';
-import type { AuthInfo } from '@modelcontextprotocol/server';
+import {
+  bearerAuthChallengeResponse,
+  OAuthError,
+  OAuthErrorCode,
+  verifyBearerToken,
+  type AuthInfo,
+  type VerifyBearerTokenOptions,
+} from '@modelcontextprotocol/server';
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import { describeError, type Logger } from '../../packages/runtime/log.ts';
 import type { VerifiedIdentity } from './auth/caller.ts';
@@ -36,6 +43,44 @@ export function requestLog(log: Logger): RequestHandler {
     });
     next();
   };
+}
+
+/**
+ * Bearer check for /mcp. A 401 names every scope a sign-in should ask for, because clients request exactly the scopes in
+ * that challenge. A 403 names only the scopes this check needs. The SDK's Express middleware uses one list for both.
+ */
+export function authenticate(
+  options: VerifyBearerTokenOptions & { signInScopes: string[]; log: Logger },
+): RequestHandler {
+  const { signInScopes, log, ...check } = options;
+  return async (req, res, next) => {
+    try {
+      req.auth = await verifyBearerToken(req.headers.authorization, check);
+    } catch (error) {
+      const needsSignIn = error instanceof OAuthError && error.code === String(OAuthErrorCode.InvalidToken);
+      const response = bearerAuthChallengeResponse(error, {
+        ...check,
+        requiredScopes: needsSignIn ? signInScopes : (check.requiredScopes ?? []),
+      });
+      log('auth_refused', {
+        request_id: res.locals.requestId as string,
+        status: response.status,
+        reason: refusalReason(error),
+      });
+      const challenge = response.headers.get('WWW-Authenticate');
+      if (challenge !== null) res.set('WWW-Authenticate', challenge);
+      res.status(response.status).json(await response.json());
+      return;
+    }
+    next();
+  };
+}
+
+/** The verifier's reason code or the OAuth error code. Neither contains anything from the token. */
+function refusalReason(error: unknown): string {
+  if (error instanceof Error && typeof error.cause === 'string') return error.cause;
+  if (error instanceof OAuthError) return error.code;
+  return describeError(error instanceof Error && error.cause !== undefined ? error.cause : error);
 }
 
 /** Passes the request ID to the tools together with the verified identity. */

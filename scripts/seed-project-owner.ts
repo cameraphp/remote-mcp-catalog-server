@@ -4,7 +4,7 @@ import { loadCatalogFixture } from '../apps/mock-backend/fixtures.ts';
 import { required, requiredSecret } from '../packages/runtime/env.ts';
 
 /**
- * Owner-run command for Milestone B: gives one real signed-in user a default demo project. Run it next to the backend
+ * Owner-run command: gives one real signed-in user a default demo project. Run it next to the backend
  * database with the verified issuer and subject in the environment. It prints only the project ID.
  */
 const { env } = process;

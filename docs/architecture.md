@@ -9,7 +9,7 @@
 | `packages/contracts` | Zod schemas for tools and the private API, error codes                             | Hold behaviour beyond validation       |
 | `packages/runtime`   | Environment parsing, logging, HTTP start and shutdown                              | Know about MCP or the catalog          |
 
-They are separate processes and separate images. The gateway image does not contain the catalog fixture, and the Docker
+They are separate processes and, with Docker, separate images. The gateway image does not contain the catalog fixture, and the Docker
 acceptance run checks that.
 
 ## Request path

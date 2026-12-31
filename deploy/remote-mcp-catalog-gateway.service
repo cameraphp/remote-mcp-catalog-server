@@ -1,0 +1,65 @@
+# Template: public MCP gateway, reached only through the local reverse proxy. Nothing here is secret.
+[Unit]
+Description=Remote MCP catalog lab: gateway
+Wants=network-online.target remote-mcp-catalog-backend.service
+After=network-online.target remote-mcp-catalog-backend.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=remote-mcp-catalog-gateway
+Group=remote-mcp-catalog-gateway
+WorkingDirectory=/opt/remote-mcp-catalog/current
+# Holds SERVICE_CREDENTIAL. Owned by root, mode 0600; systemd reads it before dropping privileges.
+EnvironmentFile=/etc/remote-mcp-catalog/gateway.env
+Environment=NODE_ENV=production
+Environment=DEPLOYMENT=public
+Environment=AUTH_MODE=oauth
+Environment=HOST=127.0.0.1
+Environment=PORT=8931
+Environment=BACKEND_URL=http://127.0.0.1:3001
+Environment=MCP_RESOURCE_URL=https://mcp-catalog.solidscripts.io/mcp
+Environment=OAUTH_ISSUER=__OAUTH_ISSUER__
+Environment=OAUTH_ALGORITHMS=RS256
+Environment=ALLOWED_HOSTS=mcp-catalog.solidscripts.io,127.0.0.1
+Environment=ALLOWED_ORIGINS=
+Environment=TRUSTED_PROXY_HOPS=1
+ExecStart=/opt/remote-mcp-catalog/node/bin/node --max-old-space-size=64 dist/apps/mcp/main.js
+# The gateway exits if the issuer cannot be read at startup, so it keeps trying.
+Restart=always
+RestartSec=5
+TimeoutStopSec=10
+UMask=0077
+
+MemoryMax=__GATEWAY_MEMORY_MAX__
+MemorySwapMax=0
+TasksMax=32
+
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# MemoryDenyWriteExecute stays off: V8 compiles JavaScript to machine code at run time.
+
+[Install]
+WantedBy=multi-user.target
