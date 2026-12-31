@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # Node is pinned by exact version and digest. scripts/check-node-pin.ts verifies that this file, the CI workflow and the
 # running Node all agree.
 FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS base
