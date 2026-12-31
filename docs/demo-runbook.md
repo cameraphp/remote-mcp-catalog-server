@@ -46,7 +46,7 @@ Use one PowerShell window for commands and an editor for the README and `package
    "The gateway has no copy of the catalog, so it says the backend is unavailable and whether a retry is safe."
 
 6. **Evidence and next steps (30 s).** Show `docs/evidence.md`. "The token rules are tested with controlled keys and
-   with real sign-ins. The Claude test is only partly done, and the file says which part is missing."
+   with real sign-ins. The Claude test has its own dated table, with what was not tested."
 
 Each demo run uses a new key, so the project revision keeps growing. To start clean, run `docker compose down --volumes`, which
 deletes the saved demo projects.

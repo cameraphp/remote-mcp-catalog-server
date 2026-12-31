@@ -28,10 +28,10 @@ It prints the sign-in address, then the token's issuer, audience, scopes, header
 `scripts/live-check.ts` then uses the stored tokens against a running gateway: `writer`, `replay`, `reader`, `other-user` and
 `rejected`. It reads the address from `MCP_URL` and prints no token, user or project ID.
 
-## Claude — PARTIAL, 2026-12-31
+## Claude — PASSED, 2026-12-31
 
-Sign-in, the four tools, search, details, a comparison and one save worked. The repeated save has not been made. Results and gaps:
-[evidence](evidence.md#claude).
+Sign-in, the four tools, search, details, a comparison and two saves in two chats worked. The owner reported that Claude asked for
+approval of every tool call. Results and gaps: [evidence](evidence.md#claude).
 
 To connect:
 

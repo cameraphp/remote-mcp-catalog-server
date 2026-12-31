@@ -13,7 +13,7 @@ Runs are from 2026-12-30 and, for Milestones B and C, 2026-12-31 (UTC), on Windo
 | Live OAuth sign-in, token and refresh               | `PASSED`              | Auth0, gateway on loopback; section below    |
 | Refresh token rotation                              | `PASSED`              | Second attempt, after a setting was changed  |
 | Public HTTPS requests from outside the host         | `PASSED`              | Deployed release `d9156a7`; section below    |
-| Claude acceptance                                   | `PARTIAL`             | One save confirmed; repeated save `NOT_RUN`  |
+| Claude acceptance                                   | `PASSED`              | Custom connector, two chats; section below   |
 | ChatGPT reads / writes                              | `NOT_RUN` / `NOT_RUN` | Optional; depends on the account's plan      |
 
 ## Versions
@@ -80,7 +80,7 @@ The tenant was in Auth0's automatic trial period. These results do not prove the
 
 ## Public server
 
-2026-12-31, 03:51 to 04:37 UTC, release `d9156a720fd918662cdf3e1d7a644bcc80114877` (archive SHA-256
+2026-12-31, 03:51 to 04:55 UTC, release `d9156a720fd918662cdf3e1d7a644bcc80114877` (archive SHA-256
 `d1ec720a4fb79b22b48f6564516a0c2c58b0a54db0d6b44c82aa8e42bd7e61fa`, the same on both sides of the transfer). All checks ran from the
 owner's PC over the internet unless noted.
 
@@ -106,23 +106,34 @@ systemd. The removal has not been run on the host.
 
 ## Claude
 
-2026-12-31. The owner added the custom connector with an own OAuth client and signed in as test user 1. "Reported" is what the owner saw
-in Claude; "server" is what the logs and the stored project show.
+2026-12-31. The server works with Claude as a custom connector. The owner added it with an own OAuth client and signed in with
+the first test user. "Reported" is what the owner saw in Claude; "server" is what the logs and the stored project show.
 
-| Step                                                 | Reported                                                   | Server                                                                               |
-| ---------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Sign-in and tools                                    | Connected, four tools listed                               | Authenticated requests from user 1 from 04:31 UTC                                    |
-| Search: walnut sideboard, under 180 cm, under $4,000 | Width under 1800 mm and price under 400000 cents           | `search_catalog` ok, 04:34:14                                                        |
-| Details                                              | Arven Low Sideboard, $2,890.00, 165 x 45 x 78 cm, in stock | `get_product` ok, 04:34:55                                                           |
-| Comparison                                           | Arven $2,890.00 / 165 cm, Marlo $3,999.99 / 179.9 cm       | `compare_items` ok, 04:35:59                                                         |
-| Save                                                 | Arven saved; 2 products, subtotal $6,889.99                | One `save_to_project`, 04:36:28; revision 2 to 3, one new audit event, same subtotal |
-| The same save in a new chat                          | Not reported                                               | `NOT_RUN`: no second save had arrived by 04:39 UTC                                   |
-| Errors                                               | None                                                       | None                                                                                 |
+| Step                                                 | Reported                                                   | Server                                                                                              |
+| ---------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Sign-in and tools                                    | Connected, four tools listed                               | Authenticated requests from user 1 from 04:31 UTC                                                   |
+| Search: walnut sideboard, under 180 cm, under $4,000 | Width under 1800 mm and price under 400000 cents           | `search_catalog` ok, 04:34:14                                                                       |
+| Details                                              | Arven Low Sideboard, $2,890.00, 165 x 45 x 78 cm, in stock | `get_product` ok, 04:34:55                                                                          |
+| Comparison                                           | Arven $2,890.00 / 165 cm, Marlo $3,999.99 / 179.9 cm       | `compare_items` ok, 04:35:59                                                                        |
+| Save                                                 | Arven saved; 2 products, subtotal $6,889.99                | `save_to_project` ok, 04:36:28; revision 2 to 3, one new audit event, same subtotal                 |
+| The same save in a new chat                          | "Saved" one Arven; 2 products, subtotal still $6,889.99    | `search_catalog` ok, 04:50:45; `save_to_project` ok, 04:53:19; revision 3 to 4, one new audit event |
+| Errors                                               | None                                                       | None                                                                                                |
 
-Approvals: Claude asked before the search, and the owner chose "allow once". Whether it asked before the save, the details or the
-comparison was not reported. The Marlo piece was already in the project from the checks above.
+**Approvals, as reported by the owner:** Claude asked before every tool call in both chats, including both saves, and the owner chose
+"allow once" each time. The second save prompt showed the product, the quantity and the idempotency key. That key is the one stored on
+the server. The server cannot see approvals. In the second chat it received only a search and a save, no details or comparison.
 
-Not observed: a token refresh by Claude, a read-only connection from Claude.
+**Why the second save added nothing:** Claude sent a different idempotency key in the new chat, so the server treated it as a new save
+and not as a retry. `quantity` is the amount the project should end up with, so writing 1 over 1 left one piece and the same subtotal.
+Only the revision and the audit count grew. A retry with the same key was therefore not tested from Claude; `live-check` covers it.
+
+**Limitation found:** tool results are not logged, but the stored receipt and the code show what the second save returned:
+`Saved: 1 x Arven Low Sideboard`, with `replayed: false`. Nothing in that result says that the piece was already there, so Claude's
+answer that it saved one follows the tool's own wording. The code was not changed.
+
+The Marlo piece was already in the project from the checks above.
+
+Not tested: a token refresh by Claude, a read-only connection from Claude, ChatGPT.
 
 ## Docker acceptance
 

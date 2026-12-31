@@ -29,5 +29,4 @@ Test names start with the requirement ID they cover. Results and dates are in [d
 
 - **A:** implemented and validated locally and in Docker.
 - **B:** real sign-ins by two users passed against the local public profile on 2026-12-31, including refresh token rotation.
-- **C:** deployed on 2026-12-31 and checked from outside the host. Claude acceptance is partial: the repeated save is `NOT_RUN` and
-  some approval prompts were not reported.
+- **C:** deployed on 2026-12-31, checked from outside the host and used from Claude as a custom connector. ChatGPT is `NOT_RUN`.

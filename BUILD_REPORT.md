@@ -2,9 +2,8 @@
 
 Resumable checkpoint, 2026-12-31.
 
-**Milestones A and B are complete, and the server of Milestone C is deployed** at `https://mcp-catalog.solidscripts.io/mcp`, release
-`d9156a7`. The checks from outside passed. The Claude acceptance test is partial: a repeated save was not made and some approval
-prompts were not reported.
+**Milestones A, B and C are complete.** Release `d9156a7` runs at `https://mcp-catalog.solidscripts.io/mcp`. The checks from outside
+passed, and the server works with Claude as a custom connector (2026-12-31).
 
 ## Slices
 
@@ -16,7 +15,7 @@ prompts were not reported.
 | B1        | Sign-in scopes in the 401, test sign-in client, public profile, release     | Done; tests passed             |
 | B2        | Real sign-ins with two users, checked against the local public profile      | Done; all checks passed        |
 | C1–C3     | Read-only inspection, deployment on an existing host, checks from outside   | Done; all checks passed        |
-| C, Claude | Custom connector used by the owner                                          | Partial; see the evidence      |
+| C, Claude | Custom connector used by the owner: reads and two saves in two chats        | Done; see the evidence         |
 
 The table lists finished slices only. Each slice was checked before the next one started. This report was a stub until A3 and was
 then written for all three A slices.
@@ -43,11 +42,12 @@ Versions, commands, exit codes and test counts: [docs/evidence.md](docs/evidence
 
 - The Auth0 tenant was in its automatic trial period during the checks. They must be repeated on the Free plan when it ends.
 
-- The Claude test needs a repeated save in a new chat, and a note of what Claude asks the user to approve at each step.
+- A save result does not say whether the piece was already in the project, so an assistant can describe a repeated save as a new one.
+- No tool lets the assistant view or remove the pieces in a project.
 - A token refresh by Claude has not been observed. Access tokens last one hour.
 
 Other limits are listed in the README and in `docs/security.md`.
 
 ## Next step
 
-Finish the two open Claude checks above. Then repeat the sign-in when the Auth0 trial ends.
+Repeat the sign-in when the Auth0 trial ends. Nothing else is planned.

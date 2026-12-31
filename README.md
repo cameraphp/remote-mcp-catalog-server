@@ -5,22 +5,21 @@ front of a separate catalog service. It covers strict tool contracts, safe retri
 verification.
 
 > **Status: deployed remote MCP server with OAuth, checked from outside its host on 2026-12-31.**
-> Endpoint: `https://mcp-catalog.solidscripts.io/mcp`. Sign-in goes through Auth0 and only test users have accounts. Claude
-> connected as a custom connector and used all four tools once, but its acceptance test is **not complete**: a repeated save
-> was not made and not every approval prompt was reported. ChatGPT has not been tried.
+> Endpoint: `https://mcp-catalog.solidscripts.io/mcp`. Sign-in goes through Auth0 and only test users have accounts. It works
+> with Claude as a custom connector, tested by the owner on 2026-12-31. ChatGPT has not been tried.
 
 All products, makers, prices, users and projects are fictional. The lab is independent and not affiliated with any
 furniture company, assistant vendor or the MCP project.
 
-| Check                                                | Status                                                                                    |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Domain, HTTP, isolation and idempotency tests        | Passed locally                                                                            |
-| Token verification with controlled keys              | Passed locally with test keys                                                             |
-| Docker acceptance                                    | Passed locally                                                                            |
-| Hosted CI                                            | Passed; the exact run is in [docs/evidence.md](docs/evidence.md)                          |
-| Live OAuth authorization-code sign-in                | Passed with Auth0, 2026-12-31                                                             |
-| Public HTTPS endpoint, checked from outside the host | Passed, 2026-12-31                                                                        |
-| Claude as a custom connector                         | Partial, 2026-12-31: sign-in, reads and one save; see [evidence](docs/evidence.md#claude) |
+| Check                                                | Status                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| Domain, HTTP, isolation and idempotency tests        | Passed locally                                                   |
+| Token verification with controlled keys              | Passed locally with test keys                                    |
+| Docker acceptance                                    | Passed locally                                                   |
+| Hosted CI                                            | Passed; the exact run is in [docs/evidence.md](docs/evidence.md) |
+| Live OAuth authorization-code sign-in                | Passed with Auth0, 2026-12-31                                    |
+| Public HTTPS endpoint, checked from outside the host | Passed, 2026-12-31                                               |
+| Claude as a custom connector                         | Works, 2026-12-31; see [evidence](docs/evidence.md#claude)       |
 
 ## Architecture
 
@@ -120,6 +119,9 @@ result is empty and names filters worth relaxing; it never relaxes them itself.
 - Rate limits are kept in memory for each gateway process.
 - The adversarial catalog text test shows that the server treats it as data. It does not show how a model will react to it.
 - No tool lets the assistant view or remove the pieces in a project. It sees only the summary that a save returns.
+- That summary does not say whether the piece was already in the project. After a second save of the same piece with a new key, the
+  assistant can report "saved" although only the project revision changed.
+- Not tested: ChatGPT, a token refresh by Claude, and a read-only connection from Claude.
 - The public server is a single small host without monitoring, scheduled backups or an availability promise.
 - Tool annotations are hints for clients, not proof that a person approved a save.
 - No performance figures are claimed; none were measured.
