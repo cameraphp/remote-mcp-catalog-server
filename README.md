@@ -4,22 +4,23 @@ A TypeScript [Model Context Protocol](https://modelcontextprotocol.io) lab: a St
 front of a separate catalog service. It covers strict tool contracts, safe retries, per-user isolation and token
 verification.
 
-> **Status: Milestones A and B, verified on a local machine.**
-> Real users have signed in through Auth0 and used the gateway on loopback. Public hosting with a real assistant client
-> (Milestone C) is **pending**. This is not a deployed remote server, and no connection from Claude, ChatGPT or any other
-> assistant has been tested.
+> **Status: deployed remote MCP server with OAuth, checked from outside its host on 2026-12-31.**
+> Endpoint: `https://mcp-catalog.solidscripts.io/mcp`. Sign-in goes through Auth0 and only test users have accounts. Claude
+> connected as a custom connector and used all four tools once, but its acceptance test is **not complete**: a repeated save
+> was not made and not every approval prompt was reported. ChatGPT has not been tried.
 
 All products, makers, prices, users and projects are fictional. The lab is independent and not affiliated with any
 furniture company, assistant vendor or the MCP project.
 
-| Check                                               | Status                                                           |
-| --------------------------------------------------- | ---------------------------------------------------------------- |
-| Domain, HTTP, isolation and idempotency tests       | Passed locally                                                   |
-| Token verification with controlled keys             | Passed locally with test keys                                    |
-| Docker acceptance                                   | Passed locally                                                   |
-| Hosted CI                                           | Passed; the exact run is in [docs/evidence.md](docs/evidence.md) |
-| Live OAuth authorization-code sign-in               | Passed with Auth0 against the gateway on loopback, 2026-12-31    |
-| Public HTTPS endpoint and real assistant acceptance | Pending: templates ready, nothing deployed                       |
+| Check                                                | Status                                                                                    |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Domain, HTTP, isolation and idempotency tests        | Passed locally                                                                            |
+| Token verification with controlled keys              | Passed locally with test keys                                                             |
+| Docker acceptance                                    | Passed locally                                                                            |
+| Hosted CI                                            | Passed; the exact run is in [docs/evidence.md](docs/evidence.md)                          |
+| Live OAuth authorization-code sign-in                | Passed with Auth0, 2026-12-31                                                             |
+| Public HTTPS endpoint, checked from outside the host | Passed, 2026-12-31                                                                        |
+| Claude as a custom connector                         | Partial, 2026-12-31: sign-in, reads and one save; see [evidence](docs/evidence.md#claude) |
 
 ## Architecture
 
@@ -40,6 +41,8 @@ own credential. The caller's token is never forwarded. Details: [architecture](d
 [security](docs/security.md).
 
 ## Quickstart
+
+This runs the lab on your own machine with local tokens. It does not use the public server.
 
 You need Docker with Compose. Node is not needed on the host: every Node and npm command runs in a container with the pinned
 version (24.24.0). The commands are the same in PowerShell and Bash.
@@ -116,17 +119,19 @@ result is empty and names filters worth relaxing; it never relaxes them itself.
 - One backend instance with one SQLite file. The gateway is stateless, but storage is not distributed or highly available.
 - Rate limits are kept in memory for each gateway process.
 - The adversarial catalog text test shows that the server treats it as data. It does not show how a model will react to it.
+- No tool lets the assistant view or remove the pieces in a project. It sees only the summary that a save returns.
+- The public server is a single small host without monitoring, scheduled backups or an availability promise.
 - Tool annotations are hints for clients, not proof that a person approved a save.
 - No performance figures are claimed; none were measured.
 
-Possible next steps: replacing or removing saved pieces, room cost summaries, product images, richer search and in-chat
+Possible next steps: viewing, replacing or removing saved pieces, room cost summaries, product images, richer search and in-chat
 widgets.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md) and [security](docs/security.md)
 - [Connecting a client](docs/client-connection.md)
-- [Deployment preparation](docs/deployment.md), with templates in [`deploy/`](deploy)
+- [Deployment](docs/deployment.md), with templates in [`deploy/`](deploy)
 - [Demo runbook](docs/demo-runbook.md)
 - [Evidence](docs/evidence.md) and [build report](BUILD_REPORT.md)
 - [Requirements, plan and validation](specs/2026-12-30-remote-mcp-catalog-server/requirements.md)

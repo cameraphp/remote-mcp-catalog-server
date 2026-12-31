@@ -17,8 +17,8 @@ Use one PowerShell window for commands and an editor for the README and `package
 
 ## Walkthrough
 
-1. **What it is (30 s).** Show the README status box. "This is an MCP server for a fictional furniture catalog. It is verified
-   locally and in Docker. Live OAuth and public hosting are still pending."
+1. **What it is (30 s).** Show the README status box. "This is an MCP server for a fictional furniture catalog. This demo
+   runs locally. The same gateway is also deployed with OAuth, and the box says what was checked there."
 2. **Two services (30 s).** `docker compose ps`. "Only the gateway has a port, and only on this machine. The catalog service
    is private."
 3. **The workflow (90 s).** `docker compose run --rm demo`. Point at:
@@ -45,8 +45,8 @@ Use one PowerShell window for commands and an editor for the README and `package
 
    "The gateway has no copy of the catalog, so it says the backend is unavailable and whether a retry is safe."
 
-6. **Evidence and next steps (30 s).** Show `docs/evidence.md`. "The token rules are tested with controlled keys. A real
-   sign-in, a public endpoint and a real assistant are the next milestones."
+6. **Evidence and next steps (30 s).** Show `docs/evidence.md`. "The token rules are tested with controlled keys and
+   with real sign-ins. The Claude test is only partly done, and the file says which part is missing."
 
 Each demo run uses a new key, so the project revision keeps growing. To start clean, run `docker compose down --volumes`, which
 deletes the saved demo projects.

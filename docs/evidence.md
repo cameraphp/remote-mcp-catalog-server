@@ -1,20 +1,20 @@
 # Evidence
 
-Runs are from 2026-12-30 and, for Milestone B, 2026-12-31 (UTC), on Windows 11 with Docker Desktop (Docker 29.9.3, Compose 5.7.0). Node ran only in containers.
+Runs are from 2026-12-30 and, for Milestones B and C, 2026-12-31 (UTC), on Windows 11 with Docker Desktop (Docker 29.9.3, Compose 5.7.0). Node ran only in containers.
 
 ## Status by proof level
 
-| Level                                               | Status                 | Evidence                                     |
-| --------------------------------------------------- | ---------------------- | -------------------------------------------- |
-| Domain, backend and MCP over real local HTTP        | `PASSED`               | Unit and integration runs below              |
-| Controlled JWT, key set and resource metadata tests | `PASSED`               | Security run below; generated keys, no login |
-| Docker acceptance                                   | `PASSED`               | `scripts/docker-acceptance.sh`, below        |
-| Hosted CI                                           | `PASSED`               | Commits `41b25ef` and `8ed27af`; links below |
-| Live OAuth sign-in, token and refresh               | `PASSED`               | Auth0, gateway on loopback; section below    |
-| Refresh token rotation                              | `PASSED`               | Second attempt, after a setting was changed  |
-| Public HTTPS requests from outside the host         | `BLOCKED_PREREQUISITE` | Nothing is deployed                          |
-| Claude acceptance                                   | `NOT_RUN`              | Needs the row above                          |
-| ChatGPT reads / writes                              | `NOT_RUN` / `NOT_RUN`  | Same, and depends on the account's plan      |
+| Level                                               | Status                | Evidence                                     |
+| --------------------------------------------------- | --------------------- | -------------------------------------------- |
+| Domain, backend and MCP over real local HTTP        | `PASSED`              | Unit and integration runs below              |
+| Controlled JWT, key set and resource metadata tests | `PASSED`              | Security run below; generated keys, no login |
+| Docker acceptance                                   | `PASSED`              | `scripts/docker-acceptance.sh`, below        |
+| Hosted CI                                           | `PASSED`              | Commits listed below                         |
+| Live OAuth sign-in, token and refresh               | `PASSED`              | Auth0, gateway on loopback; section below    |
+| Refresh token rotation                              | `PASSED`              | Second attempt, after a setting was changed  |
+| Public HTTPS requests from outside the host         | `PASSED`              | Deployed release `d9156a7`; section below    |
+| Claude acceptance                                   | `PARTIAL`             | One save confirmed; repeated save `NOT_RUN`  |
+| ChatGPT reads / writes                              | `NOT_RUN` / `NOT_RUN` | Optional; depends on the account's plan      |
 
 ## Versions
 
@@ -78,6 +78,52 @@ with an anonymous request (401) and a tool listing with a real token (200).
 
 The tenant was in Auth0's automatic trial period. These results do not prove the same behaviour on the Free plan.
 
+## Public server
+
+2026-12-31, 03:51 to 04:37 UTC, release `d9156a720fd918662cdf3e1d7a644bcc80114877` (archive SHA-256
+`d1ec720a4fb79b22b48f6564516a0c2c58b0a54db0d6b44c82aa8e42bd7e61fa`, the same on both sides of the transfer). All checks ran from the
+owner's PC over the internet unless noted.
+
+| Check                                                                  | Result                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Certificate                                                            | Valid chain for the host name, TLS 1.3, expires 2027-03-31; a renewal dry run passed |
+| `POST /mcp` without a token                                            | 401 with both scopes and the metadata URL, no redirect                               |
+| Resource metadata                                                      | Exact resource and issuer                                                            |
+| Ports of the gateway and the backend                                   | Not reachable from the internet                                                      |
+| Foreign `Host`                                                         | Not served by this site; the gateway itself answered 403 on loopback                 |
+| Foreign `Origin` / 70 kB body                                          | 403 / 413                                                                            |
+| `npm run smoke:remote` with a real token                               | Passed; four tools                                                                   |
+| `live-check`: `writer`, `reader`, `other-user`, `rejected`             | Passed, with the same results as on loopback                                         |
+| Backend service restarted after a save                                 | Same revision and audit count; the save still replays                                |
+| MCP Inspector 2.21.0, command line, in a throwaway container           | Lists the four tools                                                                 |
+| Service and site logs searched for tokens, secrets, subjects and notes | None found; the site's error log holds client addresses                              |
+
+The first renewal dry run ended with a broken pipe because the SSH session closed during certbot's random wait. It passed when repeated
+without that wait. The other sites on the host answered the same before and after each change.
+
+Before the deployment, the installation, project seeding, restart and removal were rehearsed in a local Ubuntu 24.04 container with
+systemd. The removal has not been run on the host.
+
+## Claude
+
+2026-12-31. The owner added the custom connector with an own OAuth client and signed in as test user 1. "Reported" is what the owner saw
+in Claude; "server" is what the logs and the stored project show.
+
+| Step                                                 | Reported                                                   | Server                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Sign-in and tools                                    | Connected, four tools listed                               | Authenticated requests from user 1 from 04:31 UTC                                    |
+| Search: walnut sideboard, under 180 cm, under $4,000 | Width under 1800 mm and price under 400000 cents           | `search_catalog` ok, 04:34:14                                                        |
+| Details                                              | Arven Low Sideboard, $2,890.00, 165 x 45 x 78 cm, in stock | `get_product` ok, 04:34:55                                                           |
+| Comparison                                           | Arven $2,890.00 / 165 cm, Marlo $3,999.99 / 179.9 cm       | `compare_items` ok, 04:35:59                                                         |
+| Save                                                 | Arven saved; 2 products, subtotal $6,889.99                | One `save_to_project`, 04:36:28; revision 2 to 3, one new audit event, same subtotal |
+| The same save in a new chat                          | Not reported                                               | `NOT_RUN`: no second save had arrived by 04:39 UTC                                   |
+| Errors                                               | None                                                       | None                                                                                 |
+
+Approvals: Claude asked before the search, and the owner chose "allow once". Whether it asked before the save, the details or the
+comparison was not reported. The Marlo piece was already in the project from the checks above.
+
+Not observed: a token refresh by Claude, a read-only connection from Claude.
+
 ## Docker acceptance
 
 `bash scripts/docker-acceptance.sh` finished with exit code 0. On an isolated Compose project it checked:
@@ -100,6 +146,10 @@ The tenant was in Auth0's automatic trial period. These results do not prove the
 [Run 52883657698](https://github.com/cameraphp/remote-mcp-catalog-server/actions/runs/52883657698), 2026-12-30, first attempt, for
 commit `8ed27af78fe41819f768ee97c7bff144e8be0e18`: both jobs succeeded, with 29 unit, 22 integration and 39 security tests passed.
 
+[Run 52895417545](https://github.com/cameraphp/remote-mcp-catalog-server/actions/runs/52895417545), 2026-12-31, first attempt, for
+commit `d9156a720fd918662cdf3e1d7a644bcc80114877`, the deployed release: both jobs succeeded, with 29 unit, 24 integration and 39
+security tests passed.
+
 This record was added in a later commit. That commit has its own run in the Actions tab.
 
 ## Tests written first
@@ -119,9 +169,7 @@ cover, so they are not test-first.
 
 ## Not covered
 
-- The remote smoke script has run only against loopback, and labels that output as not remote.
 - Key rotation at the issuer was not exercised.
-- MCP Inspector was not used.
-- No load, latency or coverage was measured.
-- The systemd units and the nginx site have not run on the real host. The nginx template passed `nginx -t` and request checks in a
-  container, with server-wide settings like those of the host.
+- Backup, restore and rollback to an earlier release were not exercised on the host.
+- Latency and coverage were not measured. A 20-second local load run was used only to size the memory limits.
+- No tool lets the assistant view or remove the pieces in a project, so that was not tested.

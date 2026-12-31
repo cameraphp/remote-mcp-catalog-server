@@ -17,7 +17,7 @@ start if the issuer differs, PKCE with S256 is missing, or an endpoint is not HT
 `OAUTH_REQUIRE_AT_JWT=false` relaxes only the type check, for issuers that label access tokens `JWT`.
 
 These rules are tested with controlled keys, and with real Auth0 tokens against the gateway on loopback
-([evidence](evidence.md#live-sign-in-with-auth0)).
+and at its public address ([evidence](evidence.md)).
 
 `scripts/oauth-login.ts` is a test client, not part of the server. It keeps tokens in `.secrets/`, which Git ignores.
 
@@ -56,7 +56,10 @@ configuration, never from request headers.
 ## Remaining limits
 
 - The service credential is powerful and static. Rotating it means restarting both services.
-- Rate limits are per process and lost on restart. A public deployment should add limits at the proxy.
+- Rate limits are per process and lost on restart. The nginx site adds its own limit per client address.
+- The gateway and its access log keep no client address. The nginx error log of the site does, for refused or failed requests.
+- The public server shares its host with other software. Each service has its own user, a memory limit and systemd hardening, but not
+  a separate machine.
 - Tokens are verified locally, so a revoked token works until it expires. Use short lifetimes.
 - New signing keys are picked up with a 30-second cooldown between key set requests.
 - Set `TRUSTED_PROXY_HOPS` to the exact number of proxies. Otherwise addresses in the limits are wrong or can be forged.

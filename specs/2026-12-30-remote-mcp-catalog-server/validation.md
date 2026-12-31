@@ -29,4 +29,5 @@ Test names start with the requirement ID they cover. Results and dates are in [d
 
 - **A:** implemented and validated locally and in Docker.
 - **B:** real sign-ins by two users passed against the local public profile on 2026-12-31, including refresh token rotation.
-- **C:** templates and release build prepared; nothing is deployed.
+- **C:** deployed on 2026-12-31 and checked from outside the host. Claude acceptance is partial: the repeated save is `NOT_RUN` and
+  some approval prompts were not reported.

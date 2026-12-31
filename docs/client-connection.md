@@ -28,16 +28,19 @@ It prints the sign-in address, then the token's issuer, audience, scopes, header
 `scripts/live-check.ts` then uses the stored tokens against a running gateway: `writer`, `replay`, `reader`, `other-user` and
 `rejected`. It reads the address from `MCP_URL` and prints no token, user or project ID.
 
-## Claude — NOT_RUN
+## Claude — PARTIAL, 2026-12-31
 
-Requires Milestone C: a public HTTPS `/mcp` URL. The authorization server is ready.
+Sign-in, the four tools, search, details, a comparison and one save worked. The repeated save has not been made. Results and gaps:
+[evidence](evidence.md#claude).
+
+To connect:
 
 1. Read the current [connector authentication guide](https://claude.com/docs/connectors/building/authentication).
 2. Register a client with the authorization server. Use the redirect URI from that guide or from the connector screen.
 3. Add the custom connector with the exact `/mcp` URL and the client details. The client ID and secret fields are not a place
-   for a static API token.
+   for a static API token. These settings cannot be edited later; remove the connector and add it again.
 4. Sign in as a test user who has a project (see [deployment](deployment.md#give-a-test-user-a-project)).
-5. Run search, details, compare and an approved save. Then check read-only denial and that the save persisted.
+5. Run search, details, compare and an approved save. Repeat the save in a new chat and check what was stored.
 6. Record what the client actually asked the user to approve.
 
 ## ChatGPT — NOT_RUN
