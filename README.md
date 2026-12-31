@@ -4,9 +4,10 @@ A TypeScript [Model Context Protocol](https://modelcontextprotocol.io) lab: a St
 front of a separate catalog service. It covers strict tool contracts, safe retries, per-user isolation and token
 verification.
 
-> **Status: Milestone A, verified locally and in Docker.**
-> Live OAuth sign-in (Milestone B) and public hosting with a real assistant client (Milestone C) are **pending**. This is
-> not a deployed remote server, and no connection from Claude, ChatGPT or any other assistant has been tested.
+> **Status: Milestones A and B, verified on a local machine.**
+> Real users have signed in through Auth0 and used the gateway on loopback. Public hosting with a real assistant client
+> (Milestone C) is **pending**. This is not a deployed remote server, and no connection from Claude, ChatGPT or any other
+> assistant has been tested.
 
 All products, makers, prices, users and projects are fictional. The lab is independent and not affiliated with any
 furniture company, assistant vendor or the MCP project.
@@ -14,11 +15,11 @@ furniture company, assistant vendor or the MCP project.
 | Check                                               | Status                                                           |
 | --------------------------------------------------- | ---------------------------------------------------------------- |
 | Domain, HTTP, isolation and idempotency tests       | Passed locally                                                   |
-| Token verification with controlled keys             | Passed locally; test keys, not a real sign-in                    |
+| Token verification with controlled keys             | Passed locally with test keys                                    |
 | Docker acceptance                                   | Passed locally                                                   |
 | Hosted CI                                           | Passed; the exact run is in [docs/evidence.md](docs/evidence.md) |
-| Live OAuth authorization-code sign-in               | Pending: test client ready, needs an authorization server        |
-| Public HTTPS endpoint and real assistant acceptance | Pending: templates ready, nothing deployed; needs Milestone B    |
+| Live OAuth authorization-code sign-in               | Passed with Auth0 against the gateway on loopback, 2026-12-31    |
+| Public HTTPS endpoint and real assistant acceptance | Pending: templates ready, nothing deployed                       |
 
 ## Architecture
 

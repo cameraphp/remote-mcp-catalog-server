@@ -22,12 +22,15 @@ docker compose -f compose.dev.yaml run --rm --service-ports login login user1 ca
 docker compose -f compose.dev.yaml run --rm login refresh user1
 ```
 
-It prints the sign-in address, then the token's issuer, audience, scopes, header type and expiry. So far it has run only against
-a controlled issuer in the tests.
+It prints the sign-in address, then the token's issuer, audience, scopes, header type and expiry. The browser has
+15 minutes to answer.
+
+`scripts/live-check.ts` then uses the stored tokens against a running gateway: `writer`, `replay`, `reader`, `other-user` and
+`rejected`. It reads the address from `MCP_URL` and prints no token, user or project ID.
 
 ## Claude — NOT_RUN
 
-Requires Milestones B and C: a public HTTPS `/mcp` URL and a real authorization server.
+Requires Milestone C: a public HTTPS `/mcp` URL. The authorization server is ready.
 
 1. Read the current [connector authentication guide](https://claude.com/docs/connectors/building/authentication).
 2. Register a client with the authorization server. Use the redirect URI from that guide or from the connector screen.

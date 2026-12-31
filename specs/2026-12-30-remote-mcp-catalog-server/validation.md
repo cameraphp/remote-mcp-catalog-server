@@ -28,5 +28,6 @@ Test names start with the requirement ID they cover. Results and dates are in [d
 ## Milestones
 
 - **A:** implemented and validated locally and in Docker.
-- **B:** code and local profile prepared; the live sign-in is `NOT_RUN`. Controlled-key tests do not complete it.
-- **C:** templates and release build prepared; nothing is deployed. It also depends on B.
+- **B:** real sign-ins by two users passed against the local public profile on 2026-12-31. Rotation of refresh tokens was off at the
+  authorization server and is still open.
+- **C:** templates and release build prepared; nothing is deployed.

@@ -24,7 +24,7 @@ import { flag, integer, required } from '../packages/runtime/env.ts';
  * Tokens go to OAUTH_LOGIN_DIR and are never printed. <name>.token holds the access token for smoke-remote.ts, and
  * <name>.owner.env holds the verified issuer and subject for seed-project-owner.ts.
  */
-const CALLBACK_TIMEOUT_MS = 5 * 60_000;
+const CALLBACK_TIMEOUT_MS = 15 * 60_000;
 
 const { env } = process;
 const issuer = required(env, 'OAUTH_ISSUER');

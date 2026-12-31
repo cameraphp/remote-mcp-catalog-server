@@ -16,7 +16,8 @@ start if the issuer differs, PKCE with S256 is missing, or an endpoint is not HT
 
 `OAUTH_REQUIRE_AT_JWT=false` relaxes only the type check, for issuers that label access tokens `JWT`.
 
-These rules are tested with controlled keys. **A real sign-in has not been tested.**
+These rules are tested with controlled keys, and with real Auth0 tokens against the gateway on loopback
+([evidence](evidence.md#live-sign-in-with-auth0)).
 
 `scripts/oauth-login.ts` is a test client, not part of the server. It keeps tokens in `.secrets/`, which Git ignores.
 
